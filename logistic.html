@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logistics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    body {
+      background: #f5f6fa;
+      display: flex;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar h2 {
+      margin-bottom: 30px;
+      font-size: 20px;
+      color: #2563eb;
+      text-align: center;
+    }
+    .sidebar a {
+      text-decoration: none;
+      color: #333;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin: 6px 0;
+      display: block;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .sidebar a:hover {
+      background: #2563eb;
+      color: #fff;
+    }
+    .sidebar a.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #fff;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .topbar h1 {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user img {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+    }
+
+    .content-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .content-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+    }
+
+    .section-description {
+      color: #6b7280;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .feature-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      border-color: #cbd5e1;
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .stats-section {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .stats-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      color: white;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .activity-section {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .activity-list {
+      margin-top: 20px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .activity-item:hover {
+      background: #f1f5f9;
+    }
+
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border-radius: 8px;
+      margin-right: 16px;
+      font-size: 18px;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    .activity-subtitle {
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .activity-time {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .shipment-section {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .shipment-list {
+      background: #f8fafc;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .shipment-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .shipment-item:last-child {
+      border-bottom: none;
+    }
+
+    .shipment-id {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .shipment-route {
+      color: #64748b;
+    }
+
+    .shipment-status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .shipment-status.in-transit {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .shipment-status.delivered {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .shipment-status.pending {
+      background: #e0e7ff;
+      color: #4f46e5;
+    }
+
+    .shipment-eta {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .asset-section {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .asset-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .category-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .category-name {
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .category-count {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .category-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .document-section {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .doc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .doc-stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .doc-stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .doc-stat-label {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .document-list {
+      margin-top: 20px;
+    }
+
+    .document-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .document-item:hover {
+      background: #f1f5f9;
+    }
+
+    .doc-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border-radius: 8px;
+      margin-right: 16px;
+      font-size: 18px;
+    }
+
+    .doc-info {
+      flex: 1;
+    }
+
+    .doc-name {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    .doc-details {
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #2563eb;
+    }
+    .progress {
+      background: #e5e7eb;
+      height: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      background: #2563eb;
+      width: 65%;
+    }
+
+    .map {
+      height: 200px;
+      background: #eef2ff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      body {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .shipment-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>📦 Logistics Hub</h2>
+    <a href="#" class="nav-item" data-section="warehousing">🏭 Warehousing</a>
+    <a href="#" class="nav-item" data-section="procurement">📑 Procurement</a>
+    <a href="#" class="nav-item active" data-section="logistics">🚚 Logistics Tracker</a>
+    <a href="#" class="nav-item" data-section="assets">⚙️ Assets</a>
+    <a href="#" class="nav-item" data-section="documents">🗂️ Documents</a>
+  </div>
+
+  <div class="main">
+
+    <div class="topbar">
+      <h1 id="page-title">Logistics Tracker</h1>
+      <div class="user">
+        <span>Michael</span>
+        <img src="https://i.pravatar.cc/100" alt="user">
+      </div>
+    </div>
+
+    <div class="content-section" id="warehousing">
+      <div class="section-header">
+        <h2 class="section-title">Warehousing Management</h2>
+        <p class="section-description">Comprehensive warehouse operations management system designed to optimize your storage and inventory processes.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3>Inventory Control</h3>
+          <p>Real-time stock level monitoring, automated reorder points, and cycle counting management.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏢</div>
+          <h3>Space Optimization</h3>
+          <p>Warehouse layout planning, storage zone allocation, and capacity utilization analytics.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Performance Analytics</h3>
+          <p>Key performance indicators, productivity metrics, and operational efficiency reports.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Process Automation</h3>
+          <p>Automated picking routes, barcode scanning integration, and workflow optimization.</p>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3 class="stats-title">Current Warehouse Status</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-number">85%</div>
+            <div class="stat-label">Capacity Used</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">1,247</div>
+            <div class="stat-label">Items in Stock</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">98.5%</div>
+            <div class="stat-label">Order Accuracy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section" id="procurement">
+      <div class="section-header">
+        <h2 class="section-title">Procurement Management</h2>
+        <p class="section-description">Streamline your procurement process from supplier selection to contract management and purchase order fulfillment.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🤝</div>
+          <h3>Supplier Management</h3>
+          <p>Vendor database, performance tracking, and relationship management tools.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3>Purchase Orders</h3>
+          <p>Automated PO generation, approval workflows, and order tracking systems.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>Cost Management</h3>
+          <p>Budget tracking, cost analysis, and spend optimization recommendations.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📋</div>
+          <h3>Contract Management</h3>
+          <p>Contract lifecycle management, renewal alerts, and compliance monitoring.</p>
+        </div>
+      </div>
+
+      <div class="activity-section">
+        <h3 class="stats-title">Recent Procurement Activity</h3>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon">✅</div>
+            <div class="activity-content">
+              <div class="activity-title">PO-2024-0156 Approved</div>
+              <div class="activity-subtitle">Office supplies - $2,450</div>
+            </div>
+            <div class="activity-time">2 hours ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon">📧</div>
+            <div class="activity-content">
+              <div class="activity-title">Quote Request Sent</div>
+              <div class="activity-subtitle">IT Equipment - 3 suppliers</div>
+            </div>
+            <div class="activity-time">1 day ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon">🔄</div>
+            <div class="activity-content">
+              <div class="activity-title">Contract Renewal Due</div>
+              <div class="activity-subtitle">Cleaning Services Contract</div>
+            </div>
+            <div class="activity-time">3 days ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section active" id="logistics">
+      <div class="section-header">
+        <h2 class="section-title">Logistics Tracker</h2>
+        <p class="section-description">Real-time shipment tracking and transportation management for efficient supply chain operations.</p>
+      </div>
+
+      <div class="dashboard-grid">
+
+        <div class="card">
+          <h3>This Month Order</h3>
+          <canvas id="orderChart"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Shipment Success</h3>
+          <p>65% Completed</p>
+          <div class="progress"><span></span></div>
+        </div>
+
+        <div class="card">
+          <h3>Capacity</h3>
+          <canvas id="capacityChart"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Tracking History</h3>
+          <p><strong>ID#2039</strong> – Gateway Logistics</p>
+          <p>Status: <span style="color:green;">In Transit</span></p>
+        </div>
+
+        <div class="card">
+          <h3>Vehicle</h3>
+          <img src="https://img.icons8.com/fluency/96/delivery--v2.png" alt="truck">
+        </div>
+
+        <div class="card map">
+          Live Map Tracking (Embed Map API here)
+        </div>
+
+        <div class="card">
+          <h3>Package Details</h3>
+          <p>Total Packages: 41,180</p>
+          <canvas id="packageChart"></canvas>
+        </div>
+
+      </div>
+
+      <div class="shipment-section">
+        <h3 class="stats-title">Active Shipments</h3>
+        <div class="shipment-list">
+          <div class="shipment-item">
+            <div class="shipment-id">SHP-001234</div>
+            <div class="shipment-route">Manila → Cebu</div>
+            <div class="shipment-status in-transit">In Transit</div>
+            <div class="shipment-eta">ETA: 2 hours</div>
+          </div>
+          <div class="shipment-item">
+            <div class="shipment-id">SHP-001235</div>
+            <div class="shipment-route">Quezon City → Davao</div>
+            <div class="shipment-status delivered">Delivered</div>
+            <div class="shipment-eta">Completed</div>
+          </div>
+          <div class="shipment-item">
+            <div class="shipment-id">SHP-001236</div>
+            <div class="shipment-route">Makati → Iloilo</div>
+            <div class="shipment-status pending">Pending</div>
+            <div class="shipment-eta">Scheduled</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section" id="assets">
+      <div class="section-header">
+        <h2 class="section-title">Assets Management</h2>
+        <p class="section-description">Comprehensive asset lifecycle management system for tracking, maintaining, and optimizing your company resources.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🏭</div>
+          <h3>Equipment Tracking</h3>
+          <p>Complete asset registry, location tracking, and utilization monitoring.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔧</div>
+          <h3>Maintenance Scheduling</h3>
+          <p>Preventive maintenance planning, work order management, and service history.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Asset Performance</h3>
+          <p>Performance analytics, depreciation tracking, and ROI calculations.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔔</div>
+          <h3>Alerts & Notifications</h3>
+          <p>Maintenance reminders, warranty expiration alerts, and compliance notifications.</p>
+        </div>
+      </div>
+
+      <div class="asset-section">
+        <h3 class="stats-title">Asset Portfolio Overview</h3>
+        <div class="asset-categories">
+          <div class="category-item">
+            <div class="category-name">IT Equipment</div>
+            <div class="category-count">245 items</div>
+            <div class="category-value">₱2.1M</div>
+          </div>
+          <div class="category-item">
+            <div class="category-name">Office Furniture</div>
+            <div class="category-count">156 items</div>
+            <div class="category-value">₱850K</div>
+          </div>
+          <div class="category-item">
+            <div class="category-name">Vehicles</div>
+            <div class="category-count">12 items</div>
+            <div class="category-value">₱5.2M</div>
+          </div>
+          <div class="category-item">
+            <div class="category-name">Machinery</div>
+            <div class="category-count">89 items</div>
+            <div class="category-value">₱12.5M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section" id="documents">
+      <div class="section-header">
+        <h2 class="section-title">Document Management</h2>
+        <p class="section-description">Centralized document management system with advanced search, version control, and collaboration features.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🗂️</div>
+          <h3>Document Organization</h3>
+          <p>Hierarchical folder structure, tagging system, and metadata management.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Security & Access</h3>
+          <p>Role-based permissions, encryption, and audit trail for document access.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Advanced Search</h3>
+          <p>Full-text search, filter options, and AI-powered content discovery.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3>Collaboration Tools</h3>
+          <p>Document sharing, real-time editing, and approval workflows.</p>
+        </div>
+      </div>
+
+      <div class="document-section">
+        <h3 class="stats-title">Document Library Statistics</h3>
+        <div class="doc-stats-grid">
+          <div class="doc-stat">
+            <div class="doc-stat-number">3,456</div>
+            <div class="doc-stat-label">Total Documents</div>
+          </div>
+          <div class="doc-stat">
+            <div class="doc-stat-number">145</div>
+            <div class="doc-stat-label">Added This Month</div>
+          </div>
+          <div class="doc-stat">
+            <div class="doc-stat-number">2.3GB</div>
+            <div class="doc-stat-label">Storage Used</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity-section">
+        <h3 class="stats-title">Recently Accessed Documents</h3>
+        <div class="document-list">
+          <div class="document-item">
+            <div class="doc-icon">📄</div>
+            <div class="doc-info">
+              <div class="doc-name">Q4 Financial Report.pdf</div>
+              <div class="doc-details">Modified 2 hours ago • 2.4MB</div>
+            </div>
+          </div>
+          <div class="document-item">
+            <div class="doc-icon">📊</div>
+            <div class="doc-info">
+              <div class="doc-name">Inventory Analysis.xlsx</div>
+              <div class="doc-details">Modified yesterday • 856KB</div>
+            </div>
+          </div>
+          <div class="document-item">
+            <div class="doc-icon">📝</div>
+            <div class="doc-info">
+              <div class="doc-name">Policy Update Draft.docx</div>
+              <div class="doc-details">Modified 3 days ago • 124KB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Navigation functionality
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Remove active class from all nav items and sections
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+        
+        // Add active class to clicked nav item
+        this.classList.add('active');
+        
+        // Show corresponding section
+        const sectionId = this.getAttribute('data-section');
+        const section = document.getElementById(sectionId);
+        if (section) {
+          section.classList.add('active');
+        }
+        
+        // Update page title
+        const pageTitle = document.getElementById('page-title');
+        const sectionTitles = {
+          'warehousing': 'Warehousing Management',
+          'procurement': 'Procurement Management',
+          'logistics': 'Logistics Tracker',
+          'assets': 'Assets Management',
+          'documents': 'Document Management'
+        };
+        pageTitle.textContent = sectionTitles[sectionId] || 'Dashboard';
+        
+        // Initialize charts when logistics section is shown
+        if (sectionId === 'logistics') {
+          setTimeout(() => {
+            initializeCharts();
+          }, 100);
+        }
+      });
+    });
+
+    // Initialize charts function
+    function initializeCharts() {
+      // Orders Chart
+      const orderCtx = document.getElementById('orderChart');
+      if (orderCtx && !orderCtx.chartInstance) {
+        orderCtx.chartInstance = new Chart(orderCtx, {
+          type: 'line',
+          data: {
+            labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+            datasets: [{
+              label: 'Orders',
+              data: [15,20,18,25,30,22,28],
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: {
+                  color: 'rgba(0,0,0,0.1)'
+                }
+              },
+              x: {
+                grid: {
+                  display: false
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Capacity Chart
+      const capacityCtx = document.getElementById('capacityChart');
+      if (capacityCtx && !capacityCtx.chartInstance) {
+        capacityCtx.chartInstance = new Chart(capacityCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Warehouse A','Warehouse B','Warehouse C'],
+            datasets: [{
+              label: 'Capacity Used (%)',
+              data: [80, 55, 70],
+              backgroundColor: ['#2563eb','#3b82f6','#60a5fa'],
+              borderRadius: 6,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: {
+                  color: 'rgba(0,0,0,0.1)'
+                }
+              },
+              x: {
+                grid: {
+                  display: false
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Package Chart
+      const packageCtx = document.getElementById('packageChart');
+      if (packageCtx && !packageCtx.chartInstance) {
+        packageCtx.chartInstance = new Chart(packageCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Delivered','Pending','In Transit'],
+            datasets: [{
+              data: [60,25,15],
+              backgroundColor: ['#22c55e','#facc15','#2563eb'],
+              borderWidth: 0,
+              cutout: '60%'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  padding: 15,
+                  usePointStyle: true,
+                  font: {
+                    size: 12
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // Initialize charts on page load for logistics section
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeCharts();
+    });
+
+    // Add some interactive animations
+    document.querySelectorAll('.feature-card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-6px) scale(1.02)';
+      });
+      
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+      });
+    });
+
+    // Add click animations to stat items
+    document.querySelectorAll('.stat-item').forEach(item => {
+      item.addEventListener('click', function() {
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          this.style.transform = 'scale(1)';
+        }, 150);
+      });
+    });
+
+    // Simulate real-time updates for shipment status
+    function updateShipmentStatus() {
+      const statusElements = document.querySelectorAll('.shipment-status');
+      const etaElements = document.querySelectorAll('.shipment-eta');
+      
+      // This would typically fetch real data from an API
+      // For demo purposes, we'll just add some visual feedback
+      statusElements.forEach((element, index) => {
+        if (element.classList.contains('in-transit')) {
+          // Simulate status updates every 30 seconds
+          setTimeout(() => {
+            element.style.opacity = '0.7';
+            setTimeout(() => {
+              element.style.opacity = '1';
+            }, 500);
+          }, Math.random() * 30000);
+        }
+      });
+    }
+
+    // Start real-time simulation
+    updateShipmentStatus();
+    
+    // Add search functionality for documents (demo)
+    function addSearchFunctionality() {
+      const searchInput = document.createElement('input');
+      searchInput.type = 'text';
+      searchInput.placeholder = 'Search documents...';
+      searchInput.style.cssText = `
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-bottom: 20px;
+      `;
+      
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const documentItems = document.querySelectorAll('.document-item');
+        
+        documentItems.forEach(item => {
+          const docName = item.querySelector('.doc-name').textContent.toLowerCase();
+          if (docName.includes(searchTerm) || searchTerm === '') {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+      
+      // Add search input to documents section
+      const documentsSection = document.querySelector('#documents .activity-section');
+      if (documentsSection) {
+        documentsSection.insertBefore(searchInput, documentsSection.querySelector('.document-list'));
+      }
+    }
+
+    // Add search functionality when documents section is loaded
+    setTimeout(() => {
+      addSearchFunctionality();
+    }, 1000);
+
+    // Add notification system
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: ${type === 'success' ? '#22c55e' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      `;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+      }, 100);
+      
+      setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+
+    // Show welcome notification
+    setTimeout(() => {
+      showNotification('Welcome to the Logistics Dashboard!', 'success');
+    }, 1000);
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if (e.altKey) {
+        switch(e.key) {
+          case '1':
+            document.querySelector('[data-section="warehousing"]').click();
+            break;
+          case '2':
+            document.querySelector('[data-section="procurement"]').click();
+            break;
+          case '3':
+            document.querySelector('[data-section="logistics"]').click();
+            break;
+          case '4':
+            document.querySelector('[data-section="assets"]').click();
+            break;
+          case '5':
+            document.querySelector('[data-section="documents"]').click();
+            break;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
